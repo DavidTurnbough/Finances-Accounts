@@ -1,5 +1,9 @@
 package turnbough.accounts.controllers;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import turnbough.accounts.models.Account;
 import turnbough.accounts.services.AccountService;
@@ -13,7 +17,7 @@ import java.util.List;
  * @author David Turnbough
  */
 @RestController
-@RequestMapping("/accounts")
+@RequestMapping("api/accounts")
 public class AccountController
 {
 	/*
@@ -39,14 +43,14 @@ public class AccountController
 	* Get Mapping
 	 */
 	/**
-	 *
+	 * Retrieves a list of all {@code accounts}.
 	 *
 	 * @return the list of active accounts in the system
 	 */
 	@GetMapping("/allAccounts")
-	public List<Account> getAllAccounts()
+	public Page<Account> getAllAccounts(@PageableDefault(page = 0, size = 20, direction = Sort.Direction.DESC) Pageable pageable)
 	{
-		return accountService.getAllAccounts();
+		return accountService.getAllAccounts(pageable);
 	}
 
 	/**

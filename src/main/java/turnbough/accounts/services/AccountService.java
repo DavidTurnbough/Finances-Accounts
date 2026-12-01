@@ -4,7 +4,11 @@
  */
 package turnbough.accounts.services;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import turnbough.accounts.models.Account;
 import turnbough.accounts.repositories.AccountRepository;
@@ -23,6 +27,8 @@ public class AccountService
 	 * VARIABLES
 	 */
 	private final AccountRepository accountRepository;
+	private static final Logger log = LogManager.getLogger(AccountService.class);
+
 
 	/*
 	 * CONSTRUCTORS
@@ -36,15 +42,16 @@ public class AccountService
 	 * GET SERVICES
 	 */
 	// @RETURN A list of all accounts, otherwise throws an error.
-	public List<Account> getAllAccounts()
+	public Page<Account> getAllAccounts(Pageable pageable)
 	{
-		// Ensures there are accounts present.
-		if(accountRepository.findAll().isEmpty())
+		Page<Account> page = accountRepository.findAll(pageable);
+
+		if(page.isEmpty())
 		{
-			throw new IllegalStateException("No accounts found.");
+			log.info("No transactions found for the requested page");
 		}
 
-		return accountRepository.findAll();
+		return page;
 	}
 
 	// @PARAM A unique id for the account to be returned.
