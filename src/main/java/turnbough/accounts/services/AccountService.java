@@ -162,11 +162,14 @@ public class AccountService
 		return ResponseEntity.ok().build();
 	}
 
-
-	// Purpose: Deletes all accounts.
+	/**
+	 * Deletes all accounts from the system.
+	 *
+	 * @return {@code 204 No Content} after all accounts are deleted
+	 */
 	public ResponseEntity<Void> deleteAllAccounts()
 	{
-		accountRepository.deleteAll();
+		accountRepository.deleteAllInBatch();
 
 		return ResponseEntity.noContent().build();
 	}
