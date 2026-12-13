@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import turnbough.accounts.models.Account;
 import turnbough.accounts.services.AccountService;
@@ -54,10 +55,10 @@ public class AccountController
 	}
 
 	/**
+	 * Retrieves an {@code account} with the corresponding account id.
 	 *
-	 *
-	 * @param accountId
-	 * @return
+	 * @param accountId the account id of the account to be returned.
+	 * @return the account corresponding to the submitted account id
 	 */
 	@GetMapping("/accountId={accountId}")
 	public Account getAccountById(@PathVariable Long accountId)
@@ -66,15 +67,15 @@ public class AccountController
 	}
 
 	/**
-	 * Retrieves an account by its unique name.
+	 * Retrieves an account by its requested name.
 	 *
-	 * @param accountName
-	 * @return
+	 * @param accountName the {@code account} name to retrieve
+	 * @return the account with the submitted name
 	 */
 	@GetMapping("/accountName={accountName}")
-	public Account getAccountByName(@PathVariable String accountName)
+	public Page<Account> getAccountByName(@PageableDefault(page = 0, size = 20, direction = Sort.Direction.DESC) Pageable pageable, @PathVariable String accountName)
 	{
-		return accountService.getAccountByName(accountName);
+		return accountService.getAccountByName(pageable, accountName);
 	}
 
 	/**
@@ -108,13 +109,11 @@ public class AccountController
 	/**
 	 * Updates an existing account in the system.
 	 *
-	 * @param account
-	 * @return
+	 * @param account the {@code account} that is to be updated
+	 * @return a {@link ResponseEntity} containing the updated {@link Account}
 	 */
-	public Account updateAccount(@RequestBody Account account)
+	public ResponseEntity<Account> updateAccount(@RequestBody Account account)
 	{
-		//TODO: Make sure the account exists, if not reject it
-
 		return accountService.updateAccount(account);
 	}
 
@@ -122,14 +121,14 @@ public class AccountController
 	* DELETE MAPPING
 	 */
 	/**
-	 * Removes all accounts from the system.
+	 * Removes all accounts from the system
+	 *
+	 * @return a {@link ResponseEntity} containing a status code
 	 */
-	@DeleteMapping("/account/")
-	public void deleteAllAccounts()
+	@DeleteMapping("")
+	public ResponseEntity<Void> deleteAllAccounts()
 	{
-		//TODO: Not working properly
-		//  HttpRequestMethodNotSpupportedException
-		accountService.deleteAllAccounts();
+		return accountService.deleteAllAccounts();
 	}
 
 	/**
@@ -137,9 +136,9 @@ public class AccountController
 	 *
 	 * @param accountId the id of the account to be deleted
 	 */
-	@DeleteMapping("/accounts/{accountId}")
-	public void deleteAccountById(@PathVariable Long accountId)
+	@DeleteMapping("/{accountId}")
+	public ResponseEntity<Void> deleteAccountById(@PathVariable Long accountId)
 	{
-		accountService.deleteAccountById(accountId);
+		return accountService.deleteAccountByAccountId(accountId);
 	}
 }
