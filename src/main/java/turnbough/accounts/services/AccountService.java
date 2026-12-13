@@ -6,15 +6,15 @@ package turnbough.accounts.services;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import turnbough.accounts.models.Account;
 import turnbough.accounts.repositories.AccountRepository;
 
 import java.util.List;
-import java.util.Scanner;
 
 /*
  * CLASS: Account Service
@@ -65,16 +65,16 @@ public class AccountService
 
 	// @PARAM A name for the account to be returned.
 	// @RETURN An account with the given name, otherwise throws an error.
-	public Account getAccountByName(String accountName)
+	public Page<Account> getAccountByName(Pageable pageable, String accountName)
 	{
 		accountName = this.sanitizeInput(accountName);
 
-		if(accountRepository.findByAccountName(accountName) == null)
+		if(accountRepository.findByAccountName(pageable, accountName) == null)
 		{
 			throw new IllegalStateException("Account with name " + accountName + " not found.");
 		}
 
-		return accountRepository.findByAccountName(accountName);
+		return accountRepository.findByAccountName(pageable, accountName);
 	}
 
 	// @PARAM The type of accounts to be returned.
@@ -121,35 +121,54 @@ public class AccountService
 	 */
 
 	/**
+	 * Updates an existing account.
 	 *
+	 * @param account the account information used to update the account
 	 *
-	 * @param account
-	 * @return
+	 * @return {@link ResponseEntity} with the updated {@link Account}
 	 */
-	public Account updateAccount(Account account)
+	public ResponseEntity<Account> updateAccount(Account account)
 	{
-		return accountRepository.save(account);
+		//TODO: Implement exception handling if it does not exist.
+
+
+		return accountRepository.updateAccount(account);
 	}
 
 	/*
 	 * DELETE SERVICES
 	 */
-	// Purpose: Deletes an account with the given account id. Will only attempt to delete the account if it exists.
-	// @Param: The account id to be deleted.
-	public void deleteAccountById(Long accountId)
+
+	/**
+	 * Deletes the account with the given ID from the system.
+	 *
+	 * @param accountId the ID of the account to delete
+	 * @return {@code 200 OK} if deleted, {@code 400 Bad Request} if {@code accountId} is null, or {@code 404
+	 * Not Found} if no matching account exists
+	 */
+	public ResponseEntity<Void> deleteAccountByAccountId(Long accountId)
 	{
-		// Ensures the account exists before attempting to remove it.
-		if(accountRepository.existsById(accountId))
+		if(accountId == null)
 		{
-			accountRepository.deleteById(accountId);
+			return ResponseEntity.badRequest().build();
 		}
+
+		if(!accountRepository.existsById(accountId))
+		{
+			return ResponseEntity.notFound().build();
+		}
+
+		accountRepository.deleteById(accountId);
+		return ResponseEntity.ok().build();
 	}
 
 
 	// Purpose: Deletes all accounts.
-	public void deleteAllAccounts()
+	public ResponseEntity<Void> deleteAllAccounts()
 	{
 		accountRepository.deleteAll();
+
+		return ResponseEntity.noContent().build();
 	}
 
 	/*
@@ -170,6 +189,4 @@ public class AccountService
 
 		return sanatizedInput;
 	}
-
-
 }
